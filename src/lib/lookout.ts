@@ -62,7 +62,8 @@ export function scanFromReport(name: string, report: Record<string, unknown>): S
   for (const issue of [...issues].sort(
     (a, b) => (sevRank[a.severity] ?? 9) - (sevRank[b.severity] ?? 9),
   )) {
-    (examples[issue.type] ??= []).length < 5 && examples[issue.type].push(issue);
+    const bucket = (examples[issue.type] ??= []);
+    if (bucket.length < 5) bucket.push(issue);
   }
   return {
     name,
