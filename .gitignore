@@ -51,3 +51,6 @@ next-env.d.ts
 
 # local env example stays
 !.env.example
+
+# local Lookout CLI venv for upload route
+.lookout-venv/
