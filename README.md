@@ -54,7 +54,19 @@ MODEL_BASE_URL=https://your-endpoint/v1 MODEL_API_KEY=... MODEL_ID=... npm run d
 On endpoints that reject tool definitions (measured on one anonymous free
 lane), the server runs the Lookout operation the question needs and hands
 the model the real result as context; the screen is still composed by the
-model from that data. See `src/app/api/chat/route.ts`.
+model from that data. Set `MODEL_TOOLS=1` for endpoints that accept tool
+definitions. See `src/app/api/chat/route.ts`.
+
+## Bring your own dataset
+
+Upload a COCO JSON from the sidebar. The server runs the real Lookout CLI
+on it (`lookout scan --json`, 25 MB cap) and the uploaded scan becomes the
+dataset under audit for your session. Requires the CLI on PATH or
+`LOOKOUT_BIN=/path/to/lookout`:
+
+```bash
+pip install git+https://github.com/santleme/spyglass-lookout
+```
 
 ## How it works
 

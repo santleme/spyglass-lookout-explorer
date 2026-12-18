@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const freeLane = Boolean(process.env.MODEL_BASE_URL);
+  const freeLane = Boolean(process.env.MODEL_BASE_URL) && process.env.MODEL_TOOLS !== "1";
   const openai = createOpenAI({
     baseURL,
     apiKey: apiKey || "anonymous",
@@ -109,7 +109,7 @@ export async function POST(req: Request) {
         : ""),
     messages: modelMessages,
     tools: freeLane ? undefined : makeTools(scan),
-    stopWhen: stepCountIs(5),
+    stopWhen: stepCountIs(8),
     maxRetries: 0,
     abortSignal: req.signal,
   });

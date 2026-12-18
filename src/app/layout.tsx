@@ -9,8 +9,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "OpenUI",
-  description: "Managed OpenUI Cloud Chat with web and image search tools",
+  title: "Spyglass Lookout Explorer",
+  description: "Ask about a visual dataset, get the screen. Generative-UI explorer over Spyglass Lookout audits.",
 };
 
 export default function RootLayout({
