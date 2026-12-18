@@ -1,0 +1,426 @@
+{
+ "provenance": {
+  "tool": "spyglass-lookout",
+  "scan_version": "0.2.1",
+  "source_file": "docs/scan-bristol.json in santleme/spyglass-lookout",
+  "dataset": "Bristol pedestrians (public sample)",
+  "note": "Aggregates and example issues copied from a real lookout scan; counts verified 2026-12-18."
+ },
+ "verdict": "issues_found",
+ "dataset": {
+  "format": "coco",
+  "source": "bench-data/bristol/coco/annotations.json",
+  "images": 900,
+  "annotations": 5023,
+  "categories": [
+   "person"
+  ],
+  "class_counts": {
+   "person": 5023
+  },
+  "empty_images": 213,
+  "splits": null
+ },
+ "summary": {
+  "total_issues": 760,
+  "by_severity": {
+   "medium": 1,
+   "low": 759
+  },
+  "by_type": {
+   "empty_images": 1,
+   "out_of_bounds_annotation": 392,
+   "tiny_annotation": 367
+  },
+  "near_duplicate_pairs_compared": 15917,
+  "near_duplicate_capped": false,
+  "identical_signature_pairs": 0,
+  "identical_signature_groups": 0
+ },
+ "coverage": {
+  "annotations_geometry_validated": 5023,
+  "annotations_total": 5023,
+  "notes": [
+   "RLE masks are present but not decoded: only the bbox and RLE size are validated"
+  ]
+ },
+ "empty_ratio": 0.2367,
+ "examples": {
+  "empty_images": [
+   {
+    "id": "9f2c7cd81e",
+    "type": "empty_images",
+    "severity": "medium",
+    "message": "213/900 images have no annotations",
+    "hypothesis": "Negatives can help training, but intro/outro or irrelevant frames paid as data are waste.",
+    "next_step": "Inspect sample frames; decide keep-as-negative vs drop before training.",
+    "evidence": {
+     "count": 213,
+     "ratio": 0.2367,
+     "sample": [
+      "images/000000.jpg",
+      "images/000001.jpg",
+      "images/000002.jpg",
+      "images/000003.jpg",
+      "images/000004.jpg",
+      "images/000006.jpg",
+      "images/000008.jpg",
+      "images/000009.jpg",
+      "images/000011.jpg",
+      "images/000050.jpg"
+     ]
+    }
+   }
+  ],
+  "out_of_bounds_annotation": [
+   {
+    "id": "2ca2dda33e",
+    "type": "out_of_bounds_annotation",
+    "severity": "low",
+    "message": "person bbox extends past the right edge (max overflow 4.47 px, 0.52% of frame)",
+    "hypothesis": "Small overflow at one edge: object clipped by the frame (e.g. a person cut off at the border) exported without clipping, or rounding in the exporter. Large or multi-side overflow: coordinate-transform/export bug \u2014 some trainers silently clip, others drop or distort the annotation.",
+    "next_step": "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in the exporter so downstream tools see identical geometry.",
+    "evidence": {
+     "annotation_id": 3003,
+     "image": "images/000340.jpg",
+     "category": "person",
+     "bbox": [
+      817.1,
+      274.53,
+      41.370000000000005,
+      204.16000000000003
+     ],
+     "area_fraction": 0.020604,
+     "source": "bbox",
+     "image_size": [
+      854,
+      480
+     ],
+     "sides": [
+      "right"
+     ],
+     "overflow_px": {
+      "right": 4.47
+     },
+     "overflow_pct_of_frame": {
+      "right": 0.523
+     },
+     "box_area_outside_pct": 10.8,
+     "clipped_bbox": [
+      817.1,
+      274.53,
+      36.9,
+      204.16
+     ]
+    }
+   },
+   {
+    "id": "65a7b02131",
+    "type": "out_of_bounds_annotation",
+    "severity": "low",
+    "message": "person bbox extends past the top edge (max overflow 4.10 px, 0.85% of frame)",
+    "hypothesis": "Small overflow at one edge: object clipped by the frame (e.g. a person cut off at the border) exported without clipping, or rounding in the exporter. Large or multi-side overflow: coordinate-transform/export bug \u2014 some trainers silently clip, others drop or distort the annotation.",
+    "next_step": "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in the exporter so downstream tools see identical geometry.",
+    "evidence": {
+     "annotation_id": 4695,
+     "image": "images/000740.jpg",
+     "category": "person",
+     "bbox": [
+      160.96,
+      -4.1,
+      30.17999999999998,
+      89.69999999999999
+     ],
+     "area_fraction": 0.006604,
+     "source": "bbox",
+     "image_size": [
+      854,
+      480
+     ],
+     "sides": [
+      "top"
+     ],
+     "overflow_px": {
+      "top": 4.1
+     },
+     "overflow_pct_of_frame": {
+      "top": 0.854
+     },
+     "box_area_outside_pct": 4.57,
+     "clipped_bbox": [
+      160.96,
+      0,
+      30.18,
+      85.6
+     ]
+    }
+   },
+   {
+    "id": "57288edda2",
+    "type": "out_of_bounds_annotation",
+    "severity": "low",
+    "message": "person bbox extends past the top edge (max overflow 3.96 px, 0.82% of frame)",
+    "hypothesis": "Small overflow at one edge: object clipped by the frame (e.g. a person cut off at the border) exported without clipping, or rounding in the exporter. Large or multi-side overflow: coordinate-transform/export bug \u2014 some trainers silently clip, others drop or distort the annotation.",
+    "next_step": "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in the exporter so downstream tools see identical geometry.",
+    "evidence": {
+     "annotation_id": 4696,
+     "image": "images/000740.jpg",
+     "category": "person",
+     "bbox": [
+      122.84,
+      -3.96,
+      53.5,
+      93.28999999999999
+     ],
+     "area_fraction": 0.012176,
+     "source": "bbox",
+     "image_size": [
+      854,
+      480
+     ],
+     "sides": [
+      "top"
+     ],
+     "overflow_px": {
+      "top": 3.96
+     },
+     "overflow_pct_of_frame": {
+      "top": 0.825
+     },
+     "box_area_outside_pct": 4.24,
+     "clipped_bbox": [
+      122.84,
+      0,
+      53.5,
+      89.33
+     ]
+    }
+   },
+   {
+    "id": "3ad0ebac8e",
+    "type": "out_of_bounds_annotation",
+    "severity": "low",
+    "message": "person bbox extends past the right edge (max overflow 3.87 px, 0.45% of frame)",
+    "hypothesis": "Small overflow at one edge: object clipped by the frame (e.g. a person cut off at the border) exported without clipping, or rounding in the exporter. Large or multi-side overflow: coordinate-transform/export bug \u2014 some trainers silently clip, others drop or distort the annotation.",
+    "next_step": "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in the exporter so downstream tools see identical geometry.",
+    "evidence": {
+     "annotation_id": 510,
+     "image": "images/000065.jpg",
+     "category": "person",
+     "bbox": [
+      796.42,
+      176.33,
+      61.450000000000045,
+      234.67
+     ],
+     "area_fraction": 0.035179,
+     "source": "bbox",
+     "image_size": [
+      854,
+      480
+     ],
+     "sides": [
+      "right"
+     ],
+     "overflow_px": {
+      "right": 3.87
+     },
+     "overflow_pct_of_frame": {
+      "right": 0.453
+     },
+     "box_area_outside_pct": 6.3,
+     "clipped_bbox": [
+      796.42,
+      176.33,
+      57.58,
+      234.67
+     ]
+    }
+   },
+   {
+    "id": "702aec13ae",
+    "type": "out_of_bounds_annotation",
+    "severity": "low",
+    "message": "person bbox extends past the right edge (max overflow 3.85 px, 0.45% of frame)",
+    "hypothesis": "Small overflow at one edge: object clipped by the frame (e.g. a person cut off at the border) exported without clipping, or rounding in the exporter. Large or multi-side overflow: coordinate-transform/export bug \u2014 some trainers silently clip, others drop or distort the annotation.",
+    "next_step": "Inspect the border region; decide clip-to-frame vs drop, and fix clipping in the exporter so downstream tools see identical geometry.",
+    "evidence": {
+     "annotation_id": 540,
+     "image": "images/000067.jpg",
+     "category": "person",
+     "bbox": [
+      798.2,
+      160.65,
+      59.64999999999998,
+      317.79999999999995
+     ],
+     "area_fraction": 0.046245,
+     "source": "bbox",
+     "image_size": [
+      854,
+      480
+     ],
+     "sides": [
+      "right"
+     ],
+     "overflow_px": {
+      "right": 3.85
+     },
+     "overflow_pct_of_frame": {
+      "right": 0.451
+     },
+     "box_area_outside_pct": 6.45,
+     "clipped_bbox": [
+      798.2,
+      160.65,
+      55.8,
+      317.8
+     ]
+    }
+   }
+  ],
+  "tiny_annotation": [
+   {
+    "id": "4d595fb997",
+    "type": "tiny_annotation",
+    "severity": "low",
+    "message": "person annotation too small to verify (0.0137% of frame)",
+    "hypothesis": "Too small for a human or a model to confirm from the frame. It may be a real distant object, a fragment or noise: measured precision for 'tiny = error' is low, so this is a verification limit, not a defect claim.",
+    "next_step": "Do not auto-drop. Check at native resolution or exclude from evaluation; escalate only if many tiny boxes cluster on one class or image.",
+    "evidence": {
+     "annotation_id": 3002,
+     "image": "images/000340.jpg",
+     "category": "person",
+     "bbox": [
+      4.55,
+      308.74,
+      7.81,
+      7.199999999999989
+     ],
+     "area_fraction": 0.000137,
+     "verifiable": false,
+     "width_px": 7.81,
+     "height_px": 7.2,
+     "image_size": [
+      854,
+      480
+     ]
+    }
+   },
+   {
+    "id": "55644f338a",
+    "type": "tiny_annotation",
+    "severity": "low",
+    "message": "person annotation too small to verify (0.0140% of frame)",
+    "hypothesis": "Too small for a human or a model to confirm from the frame. It may be a real distant object, a fragment or noise: measured precision for 'tiny = error' is low, so this is a verification limit, not a defect claim.",
+    "next_step": "Do not auto-drop. Check at native resolution or exclude from evaluation; escalate only if many tiny boxes cluster on one class or image.",
+    "evidence": {
+     "annotation_id": 46,
+     "image": "images/000021.jpg",
+     "category": "person",
+     "bbox": [
+      454.77,
+      292.16,
+      8.54000000000002,
+      6.729999999999961
+     ],
+     "area_fraction": 0.00014,
+     "verifiable": false,
+     "width_px": 8.54,
+     "height_px": 6.73,
+     "image_size": [
+      854,
+      480
+     ]
+    }
+   },
+   {
+    "id": "1e395f7158",
+    "type": "tiny_annotation",
+    "severity": "low",
+    "message": "person annotation too small to verify (0.0147% of frame)",
+    "hypothesis": "Too small for a human or a model to confirm from the frame. It may be a real distant object, a fragment or noise: measured precision for 'tiny = error' is low, so this is a verification limit, not a defect claim.",
+    "next_step": "Do not auto-drop. Check at native resolution or exclude from evaluation; escalate only if many tiny boxes cluster on one class or image.",
+    "evidence": {
+     "annotation_id": 2395,
+     "image": "images/000259.jpg",
+     "category": "person",
+     "bbox": [
+      304.68,
+      279.39,
+      6.550000000000011,
+      9.220000000000027
+     ],
+     "area_fraction": 0.000147,
+     "verifiable": false,
+     "width_px": 6.55,
+     "height_px": 9.22,
+     "image_size": [
+      854,
+      480
+     ]
+    }
+   },
+   {
+    "id": "ea2a71001a",
+    "type": "tiny_annotation",
+    "severity": "low",
+    "message": "person annotation too small to verify (0.0149% of frame)",
+    "hypothesis": "Too small for a human or a model to confirm from the frame. It may be a real distant object, a fragment or noise: measured precision for 'tiny = error' is low, so this is a verification limit, not a defect claim.",
+    "next_step": "Do not auto-drop. Check at native resolution or exclude from evaluation; escalate only if many tiny boxes cluster on one class or image.",
+    "evidence": {
+     "annotation_id": 2384,
+     "image": "images/000258.jpg",
+     "category": "person",
+     "bbox": [
+      84.43,
+      279.59,
+      7.819999999999993,
+      7.82000000000005
+     ],
+     "area_fraction": 0.000149,
+     "verifiable": false,
+     "width_px": 7.82,
+     "height_px": 7.82,
+     "image_size": [
+      854,
+      480
+     ]
+    }
+   },
+   {
+    "id": "6b36a934fc",
+    "type": "tiny_annotation",
+    "severity": "low",
+    "message": "person annotation too small to verify (0.0153% of frame)",
+    "hypothesis": "Too small for a human or a model to confirm from the frame. It may be a real distant object, a fragment or noise: measured precision for 'tiny = error' is low, so this is a verification limit, not a defect claim.",
+    "next_step": "Do not auto-drop. Check at native resolution or exclude from evaluation; escalate only if many tiny boxes cluster on one class or image.",
+    "evidence": {
+     "annotation_id": 2243,
+     "image": "images/000223.jpg",
+     "category": "person",
+     "bbox": [
+      279.27,
+      318.82,
+      6.800000000000011,
+      9.25
+     ],
+     "area_fraction": 0.000153,
+     "verifiable": false,
+     "width_px": 6.8,
+     "height_px": 9.25,
+     "image_size": [
+      854,
+      480
+     ]
+    }
+   }
+  ]
+ },
+ "max_overflow_px": 4.47,
+ "next_steps": [
+  "lookout inspect --issue <id> for evidence on any issue",
+  "lookout repair --dry-run for a non-destructive repair plan",
+  "lookout scan --write-baseline baseline.json to gate CI on new issues only"
+ ]
+}

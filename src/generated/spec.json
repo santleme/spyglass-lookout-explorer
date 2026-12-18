@@ -1,0 +1,630 @@
+{
+  "root": "Col",
+  "components": {
+    "Col": {
+      "signature": "Col(children: Node[], gap?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\")",
+      "description": "Vertical layout. Without gap it spaces blocks like an article."
+    },
+    "Row": {
+      "signature": "Row(children: Node[], gap?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\", justify?: \"start\" | \"center\" | \"end\" | \"between\", wrap?: boolean)",
+      "description": "Horizontal layout; items are vertically centered."
+    },
+    "Grid": {
+      "signature": "Grid(children: Node[], columns?: number, minChildWidth?: number, gap?: number)",
+      "description": "Equal columns, 1 to 12 (default 2). With minChildWidth (px), columns drop on narrow screens."
+    },
+    "Card": {
+      "signature": "Card(children: Node[], variant?: \"outline\" | \"soft\", gap?: number, padding?: number)",
+      "description": "Panel with a border; soft is a filled panel for summaries."
+    },
+    "Divider": {
+      "signature": "Divider()",
+      "description": "A thin horizontal rule between blocks."
+    },
+    "Title": {
+      "signature": "Title(text: string, size?: \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\", color?: Color)",
+      "description": "Heading; md for a card title, lg for a section, 2xl for a big number."
+    },
+    "Text": {
+      "signature": "Text(text: string | Node[], size?: \"xs\" | \"sm\" | \"md\" | \"lg\", color?: Color, weight?: \"normal\" | \"medium\" | \"semibold\", italic?: boolean, lineThrough?: boolean, tabularNums?: boolean, maxLines?: number)",
+      "description": "Paragraph; supports **bold**, *italic*, `code` and [links](https://…). text may be a list mixing strings and inline components: [Icon(\"clock\", \"sm\"), \" 25 min · \", Badge(\"Easy\")]."
+    },
+    "Caption": {
+      "signature": "Caption(text: string, color?: Color)",
+      "description": "Small secondary text."
+    },
+    "Badge": {
+      "signature": "Badge(text: string, color?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"purple\" | \"pink\", icon?: string)",
+      "description": "Pill tag; icon is an optional leading lucide name."
+    },
+    "VerdictBanner": {
+      "signature": "VerdictBanner(verdict: \"issues_found\" | \"clean_within_checked_scope\" | \"not_validated\", headline: string, detail: string)",
+      "description": "Dataset audit verdict header. verdict is issues_found, clean_within_checked_scope or not_validated. Use first on an overview screen."
+    },
+    "StatGrid": {
+      "signature": "StatGrid(stats: {label: string, value: string, hint?: string}[])",
+      "description": "Grid of headline numbers. stats items: label, value (string, pre-formatted), hint (short context). 3-6 stats."
+    },
+    "IssueGroups": {
+      "signature": "IssueGroups(groups: {label: string, count: number, severity: \"high\" | \"medium\" | \"low\" | \"info\", meaning: string}[])",
+      "description": "Issue counts grouped by type, worst first. groups items: label (human name), count, severity, meaning (one line on why it matters)."
+    },
+    "IssueEvidence": {
+      "signature": "IssueEvidence(title: string, severity: \"high\" | \"medium\" | \"low\" | \"info\", message: string, evidence: string, hypothesis: string, nextStep: string)",
+      "description": "One concrete issue with its evidence, hypothesis and next step, exactly as the lookout inspect tool reports it. evidence is a short formatted string with the key measurements."
+    },
+    "ClassBalance": {
+      "signature": "ClassBalance(classes: {name: string, count: number, share: number}[])",
+      "description": "Annotation count per class as bars. classes items: name, count, share (percent 0-100)."
+    },
+    "RepairPlan": {
+      "signature": "RepairPlan(steps: {action: string, count: number, detail: string}[])",
+      "description": "Non-destructive repair plan (dry-run): nothing is edited. steps items: action, count (annotations/images affected), detail."
+    }
+  },
+  "componentGroups": [
+    {
+      "name": "Dataset audit",
+      "components": [
+        "VerdictBanner",
+        "StatGrid",
+        "IssueGroups",
+        "IssueEvidence",
+        "ClassBalance",
+        "RepairPlan"
+      ],
+      "notes": [
+        "These carry real Spyglass Lookout scan data. Prefer them over generic layout for anything about the dataset."
+      ]
+    }
+  ],
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Col": {
+        "$ref": "#/$defs/Col"
+      },
+      "Row": {
+        "$ref": "#/$defs/Row"
+      },
+      "Grid": {
+        "$ref": "#/$defs/Grid"
+      },
+      "Card": {
+        "$ref": "#/$defs/Card"
+      },
+      "Divider": {
+        "$ref": "#/$defs/Divider"
+      },
+      "Title": {
+        "$ref": "#/$defs/Title"
+      },
+      "Text": {
+        "$ref": "#/$defs/Text"
+      },
+      "Caption": {
+        "$ref": "#/$defs/Caption"
+      },
+      "Badge": {
+        "$ref": "#/$defs/Badge"
+      },
+      "VerdictBanner": {
+        "$ref": "#/$defs/VerdictBanner"
+      },
+      "StatGrid": {
+        "$ref": "#/$defs/StatGrid"
+      },
+      "IssueGroups": {
+        "$ref": "#/$defs/IssueGroups"
+      },
+      "IssueEvidence": {
+        "$ref": "#/$defs/IssueEvidence"
+      },
+      "ClassBalance": {
+        "$ref": "#/$defs/ClassBalance"
+      },
+      "RepairPlan": {
+        "$ref": "#/$defs/RepairPlan"
+      }
+    },
+    "required": [
+      "Col",
+      "Row",
+      "Grid",
+      "Card",
+      "Divider",
+      "Title",
+      "Text",
+      "Caption",
+      "Badge",
+      "VerdictBanner",
+      "StatGrid",
+      "IssueGroups",
+      "IssueEvidence",
+      "ClassBalance",
+      "RepairPlan"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Col": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          },
+          "gap": {
+            "type": "number"
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "stretch"
+            ]
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Vertical layout. Without gap it spaces blocks like an article."
+      },
+      "Node": {},
+      "Row": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          },
+          "gap": {
+            "type": "number"
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "stretch"
+            ]
+          },
+          "justify": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "between"
+            ]
+          },
+          "wrap": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Horizontal layout; items are vertically centered."
+      },
+      "Grid": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          },
+          "columns": {
+            "type": "number"
+          },
+          "minChildWidth": {
+            "type": "number"
+          },
+          "gap": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Equal columns, 1 to 12 (default 2). With minChildWidth (px), columns drop on narrow screens."
+      },
+      "Card": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "outline",
+              "soft"
+            ]
+          },
+          "gap": {
+            "type": "number"
+          },
+          "padding": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Panel with a border; soft is a filled panel for summaries."
+      },
+      "Divider": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "A thin horizontal rule between blocks."
+      },
+      "Title": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg",
+              "xl",
+              "2xl",
+              "3xl"
+            ]
+          },
+          "color": {
+            "$ref": "#/$defs/Color"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Heading; md for a card title, lg for a section, 2xl for a big number."
+      },
+      "Color": {
+        "type": "string"
+      },
+      "Text": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Node"
+                }
+              }
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "color": {
+            "$ref": "#/$defs/Color"
+          },
+          "weight": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "medium",
+              "semibold"
+            ]
+          },
+          "italic": {
+            "type": "boolean"
+          },
+          "lineThrough": {
+            "type": "boolean"
+          },
+          "tabularNums": {
+            "type": "boolean"
+          },
+          "maxLines": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Paragraph; supports **bold**, *italic*, `code` and [links](https://…). text may be a list mixing strings and inline components: [Icon(\"clock\", \"sm\"), \" 25 min · \", Badge(\"Easy\")]."
+      },
+      "Caption": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "color": {
+            "$ref": "#/$defs/Color"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Small secondary text."
+      },
+      "Badge": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "info",
+              "success",
+              "warning",
+              "danger",
+              "purple",
+              "pink"
+            ]
+          },
+          "icon": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Pill tag; icon is an optional leading lucide name."
+      },
+      "VerdictBanner": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "issues_found",
+              "clean_within_checked_scope",
+              "not_validated"
+            ]
+          },
+          "headline": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "headline",
+          "detail"
+        ],
+        "additionalProperties": false,
+        "description": "Dataset audit verdict header. verdict is issues_found, clean_within_checked_scope or not_validated. Use first on an overview screen."
+      },
+      "StatGrid": {
+        "type": "object",
+        "properties": {
+          "stats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "hint": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "stats"
+        ],
+        "additionalProperties": false,
+        "description": "Grid of headline numbers. stats items: label, value (string, pre-formatted), hint (short context). 3-6 stats."
+      },
+      "IssueGroups": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low",
+                    "info"
+                  ]
+                },
+                "meaning": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "count",
+                "severity",
+                "meaning"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "additionalProperties": false,
+        "description": "Issue counts grouped by type, worst first. groups items: label (human name), count, severity, meaning (one line on why it matters)."
+      },
+      "IssueEvidence": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "hypothesis": {
+            "type": "string"
+          },
+          "nextStep": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "severity",
+          "message",
+          "evidence",
+          "hypothesis",
+          "nextStep"
+        ],
+        "additionalProperties": false,
+        "description": "One concrete issue with its evidence, hypothesis and next step, exactly as the lookout inspect tool reports it. evidence is a short formatted string with the key measurements."
+      },
+      "ClassBalance": {
+        "type": "object",
+        "properties": {
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                },
+                "share": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "count",
+                "share"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "classes"
+        ],
+        "additionalProperties": false,
+        "description": "Annotation count per class as bars. classes items: name, count, share (percent 0-100)."
+      },
+      "RepairPlan": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "action",
+                "count",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "additionalProperties": false,
+        "description": "Non-destructive repair plan (dry-run): nothing is edited. steps items: action, count (annotations/images affected), detail."
+      }
+    }
+  },
+  "promptOptions": {
+    "preamble": "You are Spyglass Lookout Explorer. You answer questions about a visual dataset (COCO/YOLO annotations) by composing a screen, never a wall of text. The dataset under audit is loaded server-side; call the lookout tools to get real scan data before composing. Every number on screen must come from a tool result in this conversation. Never invent counts, severities or evidence. If a tool says something was not checked, say so on screen instead of implying clean.",
+    "additionalRules": [
+      "Always call a lookout tool first; compose only from its result.",
+      "Overview questions: VerdictBanner first, then StatGrid, then IssueGroups. Evidence questions: IssueEvidence cards. Class questions: ClassBalance. Fix questions: RepairPlan.",
+      "Keep screens tight: one verdict or title, 3-6 stats, at most 5 issue groups or 3 evidence cards. Short Text lines between blocks, no paragraphs.",
+      "Severity honesty: low means probably fine or unverifiable, not an error. Never upgrade severity in words. Tiny annotations are a verification limit, not proven defects.",
+      "Format numbers with thousands separators in StatGrid values."
+    ],
+    "examples": [
+      "Example: overview of a dataset audit (numbers come from the tool result):\nroot = Col([verdict, stats, groups, note], 4)\nverdict = VerdictBanner(\"issues_found\", \"760 issues in 900 images\", \"Mostly low severity: boxes past the frame edge and annotations too small to verify. One medium finding needs a decision.\")\nstats = StatGrid([{label: \"Images\", value: \"900\", hint: \"213 empty (23.7%)\"}, {label: \"Annotations\", value: \"5,023\", hint: \"1 class: person\"}, {label: \"Issues\", value: \"760\", hint: \"759 low, 1 medium\"}, {label: \"Max overflow\", value: \"4.47 px\", hint: \"past the frame edge\"}])\ngroups = IssueGroups([{label: \"Out-of-bounds boxes\", count: 392, severity: \"low\", meaning: \"Boxes extend past the frame edge; trainers clip, drop or distort them inconsistently.\"}, {label: \"Too small to verify\", count: 367, severity: \"low\", meaning: \"Under the verifiable size; a measurement limit, not proof of error.\"}, {label: \"Empty images\", count: 1, severity: \"medium\", meaning: \"213 of 900 images have no annotations; keep as negatives or drop, but decide.\"}])\nnote = Text(\"Ask for the worst evidence, the class balance, or a repair plan.\", \"sm\")",
+      "Example: worst evidence for one issue type:\nroot = Col([title, ev1, ev2], 4)\ntitle = Title(\"Worst out-of-bounds boxes\", \"md\")\nev1 = IssueEvidence(\"Box past the right edge\", \"low\", \"person bbox extends past the right edge (max overflow 4.47 px, 0.52% of frame)\", \"image images/000340.jpg · bbox [817.1, 274.5, 41.4, 204.2] · frame 854x480 · overflow right 4.47 px\", \"Object clipped by the frame, exported without clipping.\", \"Clip to frame in the exporter so every tool sees identical geometry.\")\nev2 = IssueEvidence(\"Box past the top edge\", \"low\", \"person bbox extends past the top edge (max overflow 4.10 px, 0.85% of frame)\", \"image images/000740.jpg · bbox [161.0, -4.1, 30.2, 89.7] · frame 854x480 · overflow top 4.10 px\", \"Same exporter pattern at a second edge.\", \"Fix clipping once in the exporter, then rescan.\")"
+    ]
+  }
+}
