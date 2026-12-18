@@ -1,19 +1,91 @@
 /**
  * Server-side access to Spyglass Lookout scan data.
  *
- * The loaded dataset is the public Bristol pedestrians sample, scanned by
- * the real `lookout scan --json` CLI (santleme/spyglass-lookout). Aggregates
- * and worst-case example issues live in src/data/bristol.json with their
- * provenance; nothing here invents numbers.
+ * Default dataset: the public Bristol pedestrians sample, scanned by the
+ * real `lookout scan --json` CLI (santleme/spyglass-lookout). Aggregates and
+ * worst-case example issues live in src/data/bristol.json with provenance.
+ * Uploaded COCO files are scanned by the same CLI (see /api/upload) and
+ * normalized into the same shape. Nothing here invents numbers.
  */
 import bristol from "@/data/bristol.json";
 
-type IssueType = keyof typeof bristol.examples;
+export interface Issue {
+  id: string;
+  type: string;
+  severity: string;
+  message: string;
+  evidence: Record<string, unknown>;
+  hypothesis: string;
+  next_step: string;
+}
+
+export interface ScanData {
+  name: string;
+  verdict: string;
+  dataset: {
+    images: number;
+    annotations: number;
+    categories: string[];
+    class_counts: Record<string, number>;
+    empty_images: number;
+  };
+  summary: {
+    total_issues: number;
+    by_severity: Record<string, number>;
+    by_type: Record<string, number>;
+  };
+  coverageNotes: string[];
+  examples: Record<string, Issue[]>;
+  maxOverflowPx?: number;
+  provenance?: unknown;
+}
+
+export const bristolScan: ScanData = {
+  name: "Bristol pedestrians (public sample)",
+  verdict: bristol.verdict,
+  dataset: bristol.dataset,
+  summary: bristol.summary,
+  coverageNotes: bristol.coverage.notes,
+  examples: bristol.examples as Record<string, Issue[]>,
+  maxOverflowPx: bristol.max_overflow_px,
+  provenance: bristol.provenance,
+};
+
+/** Normalize a raw `lookout scan --json` report into ScanData. */
+export function scanFromReport(name: string, report: Record<string, unknown>): ScanData {
+  const dataset = report.dataset as ScanData["dataset"];
+  const summary = report.summary as ScanData["summary"];
+  const coverage = (report.coverage ?? {}) as { notes?: string[] };
+  const issues = (report.issues ?? []) as Issue[];
+  const examples: Record<string, Issue[]> = {};
+  const sevRank: Record<string, number> = { high: 0, medium: 1, low: 2, info: 3 };
+  for (const issue of [...issues].sort(
+    (a, b) => (sevRank[a.severity] ?? 9) - (sevRank[b.severity] ?? 9),
+  )) {
+    (examples[issue.type] ??= []).length < 5 && examples[issue.type].push(issue);
+  }
+  return {
+    name,
+    verdict: String(report.verdict ?? "not_validated"),
+    dataset,
+    summary,
+    coverageNotes: coverage.notes ?? [],
+    examples,
+    provenance: { tool: report.tool, scan_version: report.version },
+  };
+}
 
 const TYPE_LABELS: Record<string, string> = {
   out_of_bounds_annotation: "Out-of-bounds boxes",
   tiny_annotation: "Too small to verify",
   empty_images: "Empty images",
+  giant_annotation: "Giant annotations",
+  duplicate_overlap: "Duplicate overlaps",
+  nested_annotation: "Nested annotations",
+  singleton_class: "Singleton classes",
+  temporal_coverage: "Temporal coverage",
+  split_leakage: "Split leakage",
+  class_imbalance: "Class imbalance",
 };
 
 const TYPE_MEANING: Record<string, string> = {
@@ -23,92 +95,119 @@ const TYPE_MEANING: Record<string, string> = {
     "Under the verifiable size; a measurement limit, not proof of error. Do not auto-drop.",
   empty_images:
     "Images with no annotations; keep as negatives or drop, but decide before training.",
+  split_leakage:
+    "Near-identical images across train/val/test inflate validation; the split is lying.",
+  class_imbalance: "One class dominates; the model learns the majority and ignores the rest.",
 };
 
-export function scanSummary() {
+function groupSeverity(scan: ScanData, type: string): string {
+  const ex = scan.examples[type]?.[0];
+  return ex?.severity ?? "low";
+}
+
+export function scanSummary(scan: ScanData = bristolScan) {
   return {
-    dataset: "Bristol pedestrians (public sample)",
-    verdict: bristol.verdict,
-    images: bristol.dataset.images,
-    annotations: bristol.dataset.annotations,
-    categories: bristol.dataset.categories,
-    class_counts: bristol.dataset.class_counts,
-    empty_images: bristol.dataset.empty_images,
-    empty_ratio: bristol.empty_ratio,
-    total_issues: bristol.summary.total_issues,
-    by_severity: bristol.summary.by_severity,
-    issue_groups: Object.entries(bristol.summary.by_type).map(([type, count]) => ({
-      type,
-      label: TYPE_LABELS[type] ?? type,
-      count,
-      severity: type === "empty_images" ? "medium" : "low",
-      meaning: TYPE_MEANING[type] ?? "",
-    })),
-    max_overflow_px: bristol.max_overflow_px,
-    coverage_notes: bristol.coverage.notes,
-    provenance: bristol.provenance,
+    dataset: scan.name,
+    verdict: scan.verdict,
+    images: scan.dataset.images,
+    annotations: scan.dataset.annotations,
+    categories: scan.dataset.categories,
+    class_counts: scan.dataset.class_counts,
+    empty_images: scan.dataset.empty_images,
+    empty_ratio:
+      scan.dataset.images > 0
+        ? Math.round((scan.dataset.empty_images / scan.dataset.images) * 10000) / 10000
+        : 0,
+    total_issues: scan.summary.total_issues,
+    by_severity: scan.summary.by_severity,
+    issue_groups: Object.entries(scan.summary.by_type)
+      .sort((a, b) => b[1] - a[1])
+      .map(([type, count]) => ({
+        type,
+        label: TYPE_LABELS[type] ?? type.replaceAll("_", " "),
+        count,
+        severity: groupSeverity(scan, type),
+        meaning: TYPE_MEANING[type] ?? "",
+      })),
+    ...(scan.maxOverflowPx ? { max_overflow_px: scan.maxOverflowPx } : {}),
+    coverage_notes: scan.coverageNotes,
+    provenance: scan.provenance,
   };
 }
 
-export function issueExamples(type: string, limit = 3) {
-  const examples = bristol.examples[type as IssueType];
+export function issueExamples(scan: ScanData, type: string, limit = 3) {
+  const examples = scan.examples[type];
   if (!examples) {
     return {
-      error: `Unknown issue type "${type}". Available: ${Object.keys(bristol.examples).join(", ")}`,
+      error: `No "${type}" issues in this dataset. Present types: ${Object.keys(scan.examples).join(", ") || "none"}`,
     };
   }
   return {
     type,
-    label: TYPE_LABELS[type] ?? type,
-    total_of_type: bristol.summary.by_type[type as keyof typeof bristol.summary.by_type],
+    label: TYPE_LABELS[type] ?? type.replaceAll("_", " "),
+    total_of_type: scan.summary.by_type[type],
     worst_examples: examples.slice(0, Math.max(1, Math.min(limit, 5))),
   };
 }
 
-export function classBalance() {
-  const total = bristol.dataset.annotations;
+export function classBalance(scan: ScanData = bristolScan) {
+  const total = scan.dataset.annotations;
   return {
     total_annotations: total,
-    classes: Object.entries(bristol.dataset.class_counts).map(([name, count]) => ({
-      name,
-      count,
-      share: Math.round((count / total) * 1000) / 10,
-    })),
-    note: "Single-class dataset: balance is trivially 100% person. Imbalance checks matter on multi-class data.",
+    classes: Object.entries(scan.dataset.class_counts)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, count]) => ({
+        name,
+        count,
+        share: total > 0 ? Math.round((count / total) * 1000) / 10 : 0,
+      })),
   };
 }
 
-export function repairPlan() {
-  const byType = bristol.summary.by_type;
+export function repairPlan(scan: ScanData = bristolScan) {
+  const byType = scan.summary.by_type;
+  const steps: { action: string; count: number; detail: string }[] = [];
+  if (byType.out_of_bounds_annotation) {
+    steps.push({
+      action: "Clip out-of-bounds boxes to the frame",
+      count: byType.out_of_bounds_annotation,
+      detail:
+        "Fix clipping in the exporter so downstream tools see identical geometry, then rescan.",
+    });
+  }
+  if (scan.dataset.empty_images) {
+    steps.push({
+      action: "Decide the empty images",
+      count: scan.dataset.empty_images,
+      detail:
+        "Keep as deliberate negatives or drop frames paid as data. Decide before training, not after.",
+    });
+  }
+  if (byType.tiny_annotation) {
+    steps.push({
+      action: "Review tiny annotations at native resolution",
+      count: byType.tiny_annotation,
+      detail:
+        "Too small to verify is not proof of error. Check a sample zoomed in; exclude from evaluation if they stay unverifiable. Never auto-drop.",
+    });
+  }
+  if (byType.split_leakage) {
+    steps.push({
+      action: "Re-split without leakage",
+      count: byType.split_leakage,
+      detail: "Group near-duplicate frames into one split so validation stops lying.",
+    });
+  }
+  steps.push({
+    action: "Freeze a baseline and gate CI on new issues",
+    count: scan.summary.total_issues,
+    detail:
+      "`lookout scan --write-baseline baseline.json`, then `--baseline baseline.json --fail-on high` fails only on regressions.",
+  });
   return {
     dry_run: true,
     note: "Non-destructive plan from `lookout repair --dry-run` semantics: nothing is edited until a human applies it.",
-    steps: [
-      {
-        action: "Clip out-of-bounds boxes to the frame",
-        count: byType.out_of_bounds_annotation,
-        detail:
-          "Fix clipping in the exporter so downstream tools see identical geometry, then rescan. Max overflow is only 4.47 px, so clipping loses almost nothing.",
-      },
-      {
-        action: "Decide the empty images",
-        count: bristol.dataset.empty_images,
-        detail:
-          "213 of 900 images (23.7%) have no annotations. Keep as deliberate negatives or drop intro/outro frames paid as data.",
-      },
-      {
-        action: "Review tiny annotations at native resolution",
-        count: byType.tiny_annotation,
-        detail:
-          "Too small to verify is not proof of error. Check a sample zoomed in; exclude from evaluation if they stay unverifiable. Never auto-drop.",
-      },
-      {
-        action: "Freeze a baseline and gate CI on new issues",
-        count: bristol.summary.total_issues,
-        detail:
-          "`lookout scan --write-baseline baseline.json`, then `--baseline baseline.json --fail-on high` fails only on regressions.",
-      },
-    ],
+    steps,
   };
 }
 
@@ -118,31 +217,35 @@ export function repairPlan() {
  * the anonymous Pollinations lane returns 400 on any `tools` payload).
  * On OpenUI Gateway the model calls the same operations as tools itself.
  */
-export function contextForQuestion(question: string) {
+export function contextForQuestion(scan: ScanData, question: string) {
   const q = question.toLowerCase();
   if (/(repair|fix|plan|what.*first|improve)/.test(q)) {
-    return { operation: "lookout_repair", data: repairPlan() };
+    return { operation: "lookout_repair", data: repairPlan(scan) };
   }
   if (/(class|balance|imbalance|distribution)/.test(q)) {
-    return { operation: "lookout_classes", data: classBalance() };
+    return { operation: "lookout_classes", data: classBalance(scan) };
   }
   if (/(empty|negative|no annotations)/.test(q)) {
     return {
       operation: "lookout_issues(empty_images) + lookout_scan",
-      data: { scan: scanSummary(), issues: issueExamples("empty_images", 1) },
+      data: { scan: scanSummary(scan), issues: issueExamples(scan, "empty_images", 1) },
     };
   }
   if (/(tiny|small|too small|unverifiable)/.test(q)) {
     return {
       operation: "lookout_issues(tiny_annotation)",
-      data: issueExamples("tiny_annotation", 3),
+      data: issueExamples(scan, "tiny_annotation", 3),
     };
+  }
+  if (/(leak|split|train.*val|duplicate)/.test(q)) {
+    const type = scan.examples.split_leakage ? "split_leakage" : "duplicate_overlap";
+    return { operation: `lookout_issues(${type})`, data: issueExamples(scan, type, 3) };
   }
   if (/(out.of.bounds|border|edge|overflow|evidence|worst|inspect|example)/.test(q)) {
     return {
       operation: "lookout_issues(out_of_bounds_annotation)",
-      data: issueExamples("out_of_bounds_annotation", 3),
+      data: issueExamples(scan, "out_of_bounds_annotation", 3),
     };
   }
-  return { operation: "lookout_scan", data: scanSummary() };
+  return { operation: "lookout_scan", data: scanSummary(scan) };
 }

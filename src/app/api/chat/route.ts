@@ -11,7 +11,8 @@ import {
 } from "ai";
 
 import { contextForQuestion } from "@/lib/lookout";
-import { appTools } from "@/lib/tools";
+import { scanForSession, sessionIdFromCookieHeader } from "@/lib/session";
+import { makeTools } from "@/lib/tools";
 
 // The generated spec carries the library and its prompt options; generateSystemPrompt takes them separately.
 const { promptOptions, ...library } = librarySpec;
@@ -96,7 +97,8 @@ export async function POST(req: Request) {
       : (lastUser?.content ?? [])
           .map((part) => (part.type === "text" ? part.text : ""))
           .join(" ");
-  const context = freeLane ? contextForQuestion(questionText) : null;
+  const scan = scanForSession(sessionIdFromCookieHeader(req.headers.get("cookie")));
+  const context = freeLane ? contextForQuestion(scan, questionText) : null;
 
   const result = streamText({
     model: openai.chat(modelId),
@@ -106,7 +108,7 @@ export async function POST(req: Request) {
         ? `\n\nTool result already fetched for this question (${context.operation}). Compose the screen from this data only; do not call tools.\n${JSON.stringify(context.data)}`
         : ""),
     messages: modelMessages,
-    tools: freeLane ? undefined : appTools,
+    tools: freeLane ? undefined : makeTools(scan),
     stopWhen: stepCountIs(5),
     maxRetries: 0,
     abortSignal: req.signal,
