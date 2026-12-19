@@ -12,7 +12,7 @@ import {
   vercelAIMessageFormat,
 } from "@openuidev/react-ui";
 
-export default function ExplorerChat() {
+export default function ExplorerChat({ demoReadonly = false }: { demoReadonly?: boolean }) {
   const { setPreference, mode } = useThemeModePreference();
   const fileRef = useRef<HTMLInputElement>(null);
   const [dataset, setDataset] = useState("Bristol pedestrians (public sample)");
@@ -57,8 +57,15 @@ export default function ExplorerChat() {
             <div style={{ fontSize: 12, opacity: 0.75 }}>
               Dataset: <strong>{dataset}</strong>
             </div>
+            {demoReadonly ? (
+              <div style={{ fontSize: 12, opacity: 0.8 }}>
+                Public read-only demo on the Bristol sample. Uploads are disabled here;
+                run the repo locally to audit your own COCO dataset.
+              </div>
+            ) : null}
             <button
               type="button"
+              disabled={demoReadonly}
               onClick={() => fileRef.current?.click()}
               style={{
                 border: "1px solid rgba(128,128,128,0.45)",
@@ -66,11 +73,12 @@ export default function ExplorerChat() {
                 padding: "7px 10px",
                 background: "transparent",
                 color: "inherit",
-                cursor: "pointer",
+                cursor: demoReadonly ? "not-allowed" : "pointer",
+                opacity: demoReadonly ? 0.55 : 1,
                 fontSize: 13,
               }}
             >
-              Upload COCO JSON
+              {demoReadonly ? "Upload disabled in demo" : "Upload COCO JSON"}
             </button>
             <input
               ref={fileRef}

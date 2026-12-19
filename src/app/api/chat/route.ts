@@ -19,6 +19,28 @@ const { promptOptions, ...library } = librarySpec;
 
 export const runtime = "nodejs";
 
+// Simple in-memory per-IP rate limit: enough to keep a public demo from
+// being drained, not a substitute for edge rate limiting.
+const RATE_LIMIT = 20;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const hits = new Map<string, number[]>();
+
+function rateLimited(req: Request): boolean {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown";
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (recent.length >= RATE_LIMIT) {
+    hits.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  return false;
+}
+
 /**
  * Model provider, OpenAI-compatible:
  * - Default: OpenUI Gateway (https://api.thesys.dev/v1) with a free model.
@@ -36,6 +58,17 @@ function provider() {
 }
 
 export async function POST(req: Request) {
+  if (rateLimited(req)) {
+    return Response.json(
+      {
+        error: {
+          message:
+            "Rate limit reached for this demo (20 questions per 10 minutes). Please wait a bit and ask again.",
+        },
+      },
+      { status: 429 },
+    );
+  }
   const { messages } = (await req.json()) as { messages?: UIMessage[] };
 
   if (!Array.isArray(messages) || messages.length === 0) {

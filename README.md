@@ -2,6 +2,13 @@
 
 **Ask about a visual dataset, get the screen — not a wall of text.**
 
+![Audit verdict screen generated for the Bristol sample](docs/screenshots/audit-verdict.png)
+
+*Generated screen, real data: "Audit this dataset" over the public Bristol
+pedestrians sample — 760 flagged issues in 900 images, 759 low severity and
+1 medium. Flagged is not the same as confirmed error; severity stays honest
+on screen.*
+
 Lookout Explorer is a generative-UI surface over
 [Spyglass Lookout](https://github.com/santleme/spyglass-lookout), the
 open-source CLI + agent skill that audits COCO/YOLO datasets for bugs:
@@ -20,6 +27,33 @@ from a Lookout tool result, never from the model's imagination.
 
 Built for the Burn The Chat OpenUI Buildathon (Application track),
 December 2026.
+
+## Why this exists: the user is an agent
+
+Lookout's users are other people's AI agents. A coding agent (Muse,
+Claude Code, Codex) installs the Lookout skill, runs the audit inside the
+repo it is already working in, and acts on structured findings — no
+dashboard, no human clicking through charts. That is not a hypothesis:
+the first external user, Gustavo Borges, needed to validate an extensive
+pair of image datasets and had his own agent install Lookout from the
+public repo and audit Carparts-Seg end to end (3,833 images, 32,658
+polygons: scan, investigation, cleaned copy, re-scan). He agreed to be
+cited and said he would reuse it.
+
+Explorer is the human-facing surface over the same operations. When a
+person does need to look — a founder, a reviewer, a judge — the answer
+should be the screen that fits the question, not a JSON dump or a wall of
+text. Different questions, different interfaces:
+
+![Worst out-of-bounds evidence card with measurements](docs/screenshots/worst-evidence.png)
+
+*"Show me the worst out-of-bounds evidence, with measurements" — one
+evidence card, exact geometry, severity kept at low.*
+
+![Repair plan screen](docs/screenshots/repair-plan.png)
+
+*"What would you fix first?" — a prioritised, dry-run repair plan. Nothing
+is edited until a human or agent applies it.*
 
 ## What is reused, what is new
 
@@ -57,6 +91,13 @@ the model the real result as context; the screen is still composed by the
 model from that data. Set `MODEL_TOOLS=1` for endpoints that accept tool
 definitions. See `src/app/api/chat/route.ts`.
 
+## Public demo mode
+
+`DEMO_READONLY=1` turns the app into a read-only public demo over the
+Bristol sample: uploads are disabled (the upload route answers 403 and the
+UI says so), and the chat route rate-limits each IP to 20 questions per
+10 minutes. That is the mode a public deployment runs in.
+
 ## Bring your own dataset
 
 Upload a COCO JSON from the sidebar. The server runs the real Lookout CLI
@@ -86,4 +127,4 @@ Tiny annotations are a verification limit, not proven defects.
 
 ## License
 
-MIT. Spyglass Lookout is MIT as well.
+MIT — see [LICENSE](LICENSE). Spyglass Lookout is MIT as well.

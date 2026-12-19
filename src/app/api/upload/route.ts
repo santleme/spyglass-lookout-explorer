@@ -1,3 +1,4 @@
+import { isDemoReadonly } from "@/lib/env";
 import { scanFromReport } from "@/lib/lookout";
 import { SESSION_COOKIE, sessionIdFromCookieHeader, setSessionScan } from "@/lib/session";
 import { execFile } from "node:child_process";
@@ -18,6 +19,17 @@ const MAX_BYTES = 25 * 1024 * 1024;
  * Override the binary with LOOKOUT_BIN.
  */
 export async function POST(req: Request) {
+  if (isDemoReadonly()) {
+    return Response.json(
+      {
+        error: {
+          message:
+            "This is a public read-only demo over the Bristol sample, so uploads are disabled. Run the repo locally to audit your own COCO dataset.",
+        },
+      },
+      { status: 403 },
+    );
+  }
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) {

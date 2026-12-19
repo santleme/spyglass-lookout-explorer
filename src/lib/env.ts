@@ -11,3 +11,7 @@ export function envOr(name: string, fallback: string): string {
 export function isDevelopment() {
   return process.env.NODE_ENV === "development";
 }
+
+export function isDemoReadonly() {
+  return process.env.DEMO_READONLY === "1";
+}
