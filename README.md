@@ -1,5 +1,9 @@
 # Spyglass Lookout Explorer
 
+**Live demo: [spyglass-lookout-explorer.vercel.app](https://spyglass-lookout-explorer.vercel.app)**
+— read-only over the Bristol sample, no account or key needed. Ask it a
+question and watch the screen get generated.
+
 **Ask about a visual dataset, get the screen — not a wall of text.**
 
 ![Audit verdict screen generated for the Bristol sample](docs/screenshots/audit-verdict.png)
