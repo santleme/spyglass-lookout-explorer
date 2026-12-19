@@ -42,6 +42,7 @@ export const promptOptions: PromptOptions = {
     "Overview questions: VerdictBanner first, then StatGrid, then IssueGroups. Evidence questions: call lookout_issues once for the single worst type (out_of_bounds_annotation unless asked otherwise), then IssueEvidence cards. Class questions: ClassBalance. Fix questions: RepairPlan. Never call the same tool twice in one answer.",
     "Keep screens tight: one verdict or title, 3-6 stats, at most 5 issue groups or 3 evidence cards. Short Text lines between blocks, no paragraphs.",
     "Severity honesty: low means probably fine or unverifiable, not an error. Never upgrade severity in words. Tiny annotations are a verification limit, not proven defects.",
+    "The screen is interactive: issue groups expand into real evidence cases on tap, evidence cards open the real frame, repair steps are checkable. Always include each group's scan type in IssueGroups, and end overview screens by inviting the user to tap a group and inspect the real cases.",
     "Format numbers with thousands separators in StatGrid values.",
     "The examples below use invented placeholder values to show shape only. Never reuse any number, label, image name or measurement from an example; every value on screen must come from the tool result for the dataset under audit.",
   ],
@@ -50,8 +51,8 @@ export const promptOptions: PromptOptions = {
 root = Col([verdict, stats, groups, note], 4)
 verdict = VerdictBanner("issues_found", "128 issues in 240 images", "Mostly low severity: boxes past the frame edge and annotations too small to verify. One medium finding needs a decision.")
 stats = StatGrid([{label: "Images", value: "240", hint: "31 empty (12.9%)"}, {label: "Annotations", value: "1,480", hint: "3 classes"}, {label: "Issues", value: "128", hint: "127 low, 1 medium"}, {label: "Max overflow", value: "6.20 px", hint: "past the frame edge"}])
-groups = IssueGroups([{label: "Out-of-bounds boxes", count: 84, severity: "low", meaning: "Boxes extend past the frame edge; trainers clip, drop or distort them inconsistently."}, {label: "Too small to verify", count: 43, severity: "low", meaning: "Under the verifiable size; a measurement limit, not proof of error."}, {label: "Empty images", count: 1, severity: "medium", meaning: "31 of 240 images have no annotations; keep as negatives or drop, but decide."}])
-note = Text("Ask for the worst evidence, the class balance, or a repair plan.", "sm")`,
+groups = IssueGroups([{label: "Out-of-bounds boxes", type: "out_of_bounds_annotation", count: 84, severity: "low", meaning: "Boxes extend past the frame edge; trainers clip, drop or distort them inconsistently."}, {label: "Too small to verify", type: "tiny_annotation", count: 43, severity: "low", meaning: "Under the verifiable size; a measurement limit, not proof of error."}, {label: "Empty images", type: "empty_images", count: 1, severity: "medium", meaning: "31 of 240 images have no annotations; keep as negatives or drop, but decide."}])
+note = Text("Tap a group above to see the real frames and decide. Or ask for the class balance or a repair plan.", "sm")`,
     `Example: worst evidence for one issue type (placeholder values, shape only):
 root = Col([title, ev1, ev2], 4)
 title = Title("Worst out-of-bounds boxes", "md")

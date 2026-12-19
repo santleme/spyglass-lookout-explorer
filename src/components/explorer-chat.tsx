@@ -99,6 +99,7 @@ export default function ExplorerChat({ demoReadonly = false }: { demoReadonly?: 
         </AgentInterface.SidebarFooter>
         <AgentInterface.Welcome
           title="Your dataset has bugs. Ask, get the screen."
+          description="Don't read a report about what's wrong with your dataset. See it, inspect it, and decide what to do next."
           starterVariant="card"
         />
       </AgentInterface>

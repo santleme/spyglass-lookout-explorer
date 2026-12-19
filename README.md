@@ -4,7 +4,16 @@
 — read-only over the Bristol sample, no account or key needed. Ask it a
 question and watch the screen get generated.
 
-**Ask about a visual dataset, get the screen — not a wall of text.**
+> Don't read a report about what's wrong with your dataset. See it,
+> inspect it, and decide what to do next.
+
+The generated screen is interactive, not a report: tap an issue group to
+expand the worst real cases — the actual frame with the flagged box drawn
+on it (tap again to zoom into the box), the hypothesis, a proposed fix,
+and an accept / flag / ignore decision recorded on screen. Filter by
+severity, open evidence on the real frame, and check repair steps into
+your own plan. Clicks are served from the scan data, with no extra model
+call. Bristol frames: "Walking in BRISTOL" by POPtravel, CC BY 3.0.
 
 ![Audit verdict screen generated for the Bristol sample](docs/screenshots/audit-verdict.png)
 

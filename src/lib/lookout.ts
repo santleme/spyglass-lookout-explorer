@@ -151,6 +151,117 @@ export function issueExamples(scan: ScanData, type: string, limit = 3) {
   };
 }
 
+/**
+ * Real Bristol frames so a judge can see the actual image behind a flagged
+ * box, served from the public dataset (PascalAkdov/bristol-pedestrians on
+ * Hugging Face). Source: "Walking in BRISTOL" by POPtravel, CC BY 3.0, via
+ * Wikimedia Commons (480p derivative). Only these frames are referenced;
+ * uploaded datasets have no images here and the UI says so.
+ */
+const BRISTOL_FRAME_BASE =
+  "https://huggingface.co/datasets/PascalAkdov/bristol-pedestrians/resolve/main/coco/images";
+export const BRISTOL_FRAMES = new Set([
+  "000000.jpg",
+  "000021.jpg",
+  "000065.jpg",
+  "000067.jpg",
+  "000259.jpg",
+  "000340.jpg",
+  "000740.jpg",
+]);
+
+export interface EvidenceCase {
+  id: string;
+  type: string;
+  severity: string;
+  message: string;
+  hypothesis: string;
+  nextStep: string;
+  annotationId: number | null;
+  imageName: string | null;
+  imageUrl: string | null;
+  bbox: [number, number, number, number] | null;
+  frame: [number, number] | null;
+  detail: string;
+  fix: string;
+}
+
+function num(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+function fixProposal(type: string, ev: Record<string, unknown>): string {
+  const bbox = Array.isArray(ev.bbox) ? (ev.bbox as number[]) : null;
+  const size = Array.isArray(ev.image_size) ? (ev.image_size as number[]) : null;
+  if (type === "out_of_bounds_annotation" && bbox && size) {
+    const [x, y, w, h] = bbox;
+    const cx = Math.max(0, x);
+    const cy = Math.max(0, y);
+    const cw = Math.min(x + w, size[0]) - cx;
+    const ch = Math.min(y + h, size[1]) - cy;
+    return `Clip the box to the frame in the exporter: [${cx.toFixed(1)}, ${cy.toFixed(1)}, ${cw.toFixed(1)}, ${ch.toFixed(1)}] instead of [${bbox.map((n) => n.toFixed(1)).join(", ")}], then rescan so every tool sees identical geometry.`;
+  }
+  if (type === "tiny_annotation") {
+    return "Zoom to native resolution and verify a person is really there. If it stays unverifiable, exclude it from evaluation; never auto-drop it from training without that check.";
+  }
+  if (type === "empty_images") {
+    return "Decide per frame: keep as deliberate negatives (they teach 'no person here') or drop intro/outro frames paid as data. Record the decision before training.";
+  }
+  return "Apply the next step, then rescan and confirm the issue count drops without new regressions.";
+}
+
+/** Worst cases of one issue type, shaped for the interactive evidence UI. */
+export function evidenceCases(scan: ScanData, type: string, limit = 5): EvidenceCase[] {
+  const examples = scan.examples[type] ?? [];
+  const isBristol = scan === bristolScan;
+  return examples.slice(0, Math.max(1, Math.min(limit, 5))).map((issue) => {
+    const ev = issue.evidence ?? {};
+    const imageRaw = typeof ev.image === "string" ? ev.image : null;
+    const sample = Array.isArray(ev.sample) ? (ev.sample as string[]) : null;
+    const imageName = (imageRaw ?? sample?.[0] ?? null)?.split("/").pop() ?? null;
+    const bbox =
+      Array.isArray(ev.bbox) && ev.bbox.length === 4
+        ? (ev.bbox as [number, number, number, number])
+        : null;
+    const frame =
+      Array.isArray(ev.image_size) && ev.image_size.length === 2
+        ? (ev.image_size as [number, number])
+        : null;
+    const overflow = ev.overflow_px as Record<string, number> | undefined;
+    const detailParts: string[] = [];
+    if (imageName) detailParts.push(imageName);
+    if (bbox) detailParts.push(`bbox [${bbox.map((n) => n.toFixed(1)).join(", ")}]`);
+    if (frame) detailParts.push(`frame ${frame[0]}x${frame[1]}`);
+    if (overflow)
+      detailParts.push(
+        Object.entries(overflow)
+          .map(([side, px]) => `overflow ${side} ${px.toFixed(2)} px`)
+          .join(" · "),
+      );
+    if (num(ev.width_px) && num(ev.height_px))
+      detailParts.push(`size ${num(ev.width_px)!.toFixed(1)}x${num(ev.height_px)!.toFixed(1)} px`);
+    if (num(ev.count)) detailParts.push(`${num(ev.count)} images, ${((num(ev.ratio) ?? 0) * 100).toFixed(1)}% of the dataset`);
+    return {
+      id: issue.id,
+      type: issue.type,
+      severity: issue.severity,
+      message: issue.message,
+      hypothesis: issue.hypothesis,
+      nextStep: issue.next_step,
+      annotationId: num(ev.annotation_id),
+      imageName,
+      imageUrl:
+        isBristol && imageName && BRISTOL_FRAMES.has(imageName)
+          ? `${BRISTOL_FRAME_BASE}/${imageName}`
+          : null,
+      bbox,
+      frame,
+      detail: detailParts.join(" · "),
+      fix: fixProposal(issue.type, ev),
+    };
+  });
+}
+
 export function classBalance(scan: ScanData = bristolScan) {
   const total = scan.dataset.annotations;
   return {
